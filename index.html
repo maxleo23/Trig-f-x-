@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A/L Trig Master</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>A/L Trig Master</h1>
+  <button type="button" id="darkToggle">🌙</button>
+</header>
+
+<nav>
+  <button type="button" class="tabBtn active" data-tab="formulas">Formula Book</button>
+  <button type="button" class="tabBtn" data-tab="practice">Practice</button>
+</nav>
+
+<main>
+  <div id="formulas" class="tab active"></div>
+  
+  <div id="practice" class="tab">
+    <div id="examOptions">
+      <h2>Exam Mode</h2>
+      <button type="button" id="quickExam">Quick Mixed - 20Q 10min</button>
+      <button type="button" id="mixedExam">A/L Mixed Application - 12Q 15min</button>
+    </div>
+    
+    <div id="quizArea" style="display:none">
+      <div id="timer">10:00</div>
+      <div id="progress">Q 1/10</div>
+      <div id="questionBox"></div>
+      <div id="optionsBox"></div>
+      <button type="button" id="nextBtn" style="display:none">Next</button>
+      <button type="button" id="submitBtn">Submit</button>
+    </div>
+    
+    <div id="resultArea" style="display:none">
+      <h2 id="scoreText"></h2>
+      <p id="pbText"></p>
+      <div id="reviewBox"></div>
+      <button type="button" id="restartBtn">Restart</button>
+    </div>
+    
+    <div id="quizMenu">
+      <button type="button" id="startQuiz">10-Q Quiz</button>
+      <button type="button" id="wrongOnly">Wrong Only</button>
+    </div>
+  </div>
+</main>
+
+<script src="formulas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
