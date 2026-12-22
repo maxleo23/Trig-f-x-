@@ -10,41 +10,58 @@
 <body>
 <header>
   <h1>A/L Trig Master</h1>
-  <button type="button" id="darkToggle" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  <button type="button" id="darkToggle" aria-label="Toggle dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
 </header>
 
 <nav>
-  <button type="button" class="tabBtn active" id="formulasTab" data-tab="formulas">Formula Book</button>
+  <button type="button" class="tabBtn active" id="formulasTab" data-tab="formulas">Formulas</button>
+  <button type="button" class="tabBtn" id="flashTab" data-tab="flashcards">Flashcards</button>
   <button type="button" class="tabBtn" data-tab="practice">Practice</button>
 </nav>
 
 <main>
   <div id="formulas" class="tab active"></div>
-  
+
+  <div id="flashcards" class="tab">
+    <p id="flashProgress" class="mutedText"></p>
+    <button type="button" id="flashCard" aria-label="Flashcard, tap to flip">
+      <span id="flashGroup" class="flashGroup"></span>
+      <span id="flashText"></span>
+      <span id="flashHint" class="flashHint">Tap to reveal</span>
+    </button>
+    <div class="flashBtns">
+      <button type="button" id="flashPrev" class="secondaryBtn">Previous</button>
+      <button type="button" id="flashShuffle" class="secondaryBtn">Shuffle</button>
+      <button type="button" id="flashNext">Next</button>
+    </div>
+  </div>
+
   <div id="practice" class="tab">
+    <div id="homeStats"></div>
     <div id="examOptions">
       <h2>Exam Mode</h2>
       <button type="button" id="quickExam">Quick Mixed - 20Q 10min</button>
       <button type="button" id="mixedExam">A/L Mixed Application - 12Q 15min</button>
     </div>
-    
+
     <div id="quizArea" style="display:none">
       <div id="timer">10:00</div>
       <div id="progress">Q 1/10</div>
+      <div class="progressTrack" role="progressbar" id="progressBar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressFill"></div></div>
       <div id="questionBox"></div>
       <div id="optionsBox"></div>
-      <button type="button" id="submitBtn">Submit</button>
-      <p id="lockNote" class="lockNote" role="status">Formula Book is locked during this attempt. Finish or quit to unlock it.</p>
+      <button type="button" id="submitBtn">Next</button>
+      <p id="lockNote" class="lockNote" role="status">Formulas and Flashcards are locked during this attempt. Finish or quit to unlock them.</p>
       <button type="button" id="quitBtn" class="secondaryBtn">Quit attempt</button>
     </div>
-    
+
     <div id="resultArea" style="display:none">
       <h2 id="scoreText"></h2>
       <p id="pbText"></p>
       <div id="reviewBox"></div>
-      <button type="button" id="restartBtn">Restart</button>
+      <button type="button" id="restartBtn">Back to menu</button>
     </div>
-    
+
     <div id="quizMenu">
       <button type="button" id="startQuiz">10-Q Quiz</button>
       <button type="button" id="wrongOnly">Wrong Only</button>

@@ -10,23 +10,28 @@ PLATFORM=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)
 export PATH="$JAVA_HOME/bin:$PATH"
 rm -rf build && mkdir -p build/assets build/classes build/dex
 cp ../index.html ../style.css ../app.js ../formulas.js build/assets/
+mkdir -p build/assets/fonts && cp ../fonts/*.woff2 ../fonts/OFL.txt build/assets/fonts/
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/unsigned.apk -I "$PLATFORM/android.jar" \
   --manifest AndroidManifest.xml -A build/assets \
-  --version-code 2 --version-name 1.0.1 build/res.zip
+  --version-code 3 --version-name 1.0.2 build/res.zip
 javac -source 17 -target 17 -cp "$PLATFORM/android.jar" -d build/classes \
   src/lk/maxleo/trigmaster/MainActivity.java
 "$BT/d8" --lib "$PLATFORM/android.jar" --output build/dex \
-  build/classes/lk/maxleo/trigmaster/MainActivity.class
+  $(find build/classes -name '*.class')
 (cd build/dex && zip -q ../unsigned.apk classes.dex)
 "$BT/zipalign" -f 4 build/unsigned.apk build/aligned.apk
-# Debug signing key is generated locally and never committed.
-if [ ! -f debug.keystore ]; then
-  keytool -genkeypair -keystore debug.keystore -storepass android -keypass android \
+# Signing key is never committed. Reuse the SAME key for every release or
+# Android refuses to install over the previous version. Point TRIG_KEYSTORE
+# at the persisted private keystore; a fresh local debug key is only a
+# fallback for first-time builds (it will NOT install over other builds).
+KEYSTORE="${TRIG_KEYSTORE:-debug.keystore}"
+if [ ! -f "$KEYSTORE" ]; then
+  keytool -genkeypair -keystore "$KEYSTORE" -storepass android -keypass android \
     -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=Android Debug,O=Android,C=LK" >/dev/null 2>&1
 fi
-"$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android \
-  --out trig-master-v1.0.1.apk build/aligned.apk
-"$BT/apksigner" verify trig-master-v1.0.1.apk
-echo "Built trig-master-v1.0.1.apk"
+"$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:android \
+  --out trig-master-v1.0.2.apk build/aligned.apk
+"$BT/apksigner" verify --print-certs trig-master-v1.0.2.apk
+echo "Built trig-master-v1.0.2.apk"

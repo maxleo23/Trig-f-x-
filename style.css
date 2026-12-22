@@ -1,3 +1,7 @@
+/* Manrope bundled locally (OFL, see fonts/OFL.txt) — offline, no CDN */
+@font-face{font-family:"Manrope";src:url("fonts/manrope-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Manrope";src:url("fonts/manrope-latin-700-normal.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Manrope";src:url("fonts/manrope-latin-800-normal.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
 /* One Red Thing / company design system tokens
    One typeface, Tailwind type scale, fixed spacing/radius, flat surfaces,
    semantic colour tokens, weighted motion, full interactive states. */
@@ -35,7 +39,7 @@ body.dark {
   --color-surface-muted: #1b2a45;
   --color-text: #eef2f7;
   --color-text-muted: #a8b6cc;
-  --color-primary: #3b82f6;
+  --color-primary: #2563eb; /* white on this = 5.2:1 contrast */
   --color-on-primary: #ffffff;
   --color-accent: #34d399;
   --color-danger: #f87171;
@@ -144,6 +148,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
   position: fixed; bottom: var(--space-5); left: 50%; transform: translateX(-50%) translateY(8px);
   background: var(--color-primary); color: var(--color-on-primary);
   padding: var(--space-3) var(--space-5); border-radius: var(--radius-md);
+  max-width: calc(100vw - 32px); text-align: center; overflow-wrap: anywhere;
   opacity: 0; pointer-events: none;
   transition: opacity var(--duration) var(--motion), transform var(--duration) var(--motion);
 }
@@ -177,3 +182,42 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
   background: var(--color-surface); color: var(--color-text);
   border: 1px solid var(--color-border);
 }
+
+/* v1.0.2: button-based formula rows/headers, flashcards, stats, progress */
+.card-header {
+  width: 100%; margin: 0; padding: 0; text-align: left;
+  background: transparent; color: var(--color-text); border: none;
+}
+.formula {
+  width: 100%; text-align: left; font-weight: 600;
+  background: var(--color-surface-muted); color: var(--color-text);
+  border: 1px solid transparent;
+}
+.tabBtn .lockIcon { width: 16px; height: 16px; vertical-align: -3px; }
+.mutedText { color: var(--color-text-muted); font-size: var(--text-sm); line-height: var(--leading-sm); }
+.progressTrack {
+  height: 8px; border-radius: 999px; background: var(--color-surface-muted);
+  border: 1px solid var(--color-border); margin: var(--space-2) 0 var(--space-3);
+  overflow: hidden;
+}
+#progressFill {
+  height: 100%; width: 0; background: var(--color-primary);
+  transition: width var(--duration) var(--motion);
+}
+#flashCard {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--space-3); min-height: 220px; padding: var(--space-6) var(--space-4);
+  background: var(--color-surface); color: var(--color-text);
+  border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+  font-size: var(--text-xl); line-height: var(--leading-xl); text-align: center;
+}
+.flashGroup { color: var(--color-text-muted); font-size: var(--text-sm); line-height: var(--leading-sm); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+.flashHint { color: var(--color-text-muted); font-size: var(--text-sm); line-height: var(--leading-sm); font-weight: 600; }
+.flashBtns { display: flex; gap: var(--space-2); }
+.flashBtns button { flex: 1; }
+#homeStats { margin-bottom: var(--space-2); }
+.streakText { font-weight: 700; margin: var(--space-2) 0; }
+.bars { display: flex; align-items: flex-end; gap: var(--space-2); height: 88px; margin: var(--space-2) 0; }
+.barWrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: var(--space-1); }
+.barWrap span { font-size: var(--text-sm); line-height: var(--leading-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.bar { width: 100%; max-width: 40px; min-height: 4px; background: var(--color-primary); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
