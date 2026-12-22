@@ -221,3 +221,108 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 .barWrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: var(--space-1); }
 .barWrap span { font-size: var(--text-sm); line-height: var(--leading-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .bar { width: 100%; max-width: 40px; min-height: 4px; background: var(--color-primary); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+
+/* ===== v1.0.3 Impeccable polish + animate + delight =====
+   Motion thesis: feedback 120ms, state 220ms, entrance 320ms,
+   deceleration only. Every animation explains state or sequence. */
+:root {
+  --motion: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 120ms;
+  --duration: 220ms;
+  --duration-slow: 320ms;
+  --color-accent-soft: #d1fae5;
+  --color-danger-soft: #fee2e2;
+}
+body.dark { --color-accent-soft: #064e3b; --color-danger-soft: #450a0a; }
+
+/* icons: one family, optical alignment */
+.icon { width: 20px; height: 20px; flex: 0 0 auto; }
+button, .tabBtn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
+button .icon { transition: transform var(--duration-fast) var(--motion); }
+button:hover .icon { transform: translateX(1px); }
+button:active { transform: scale(0.985); }
+.card-header, .formula { justify-content: space-between; }
+.formula .icon { width: 18px; height: 18px; color: var(--color-text-muted); opacity: 0.65; }
+.formula:hover .icon, .formula:focus-visible .icon { opacity: 1; color: var(--color-primary); }
+.sectionTitle { display: flex; align-items: center; gap: var(--space-2); }
+.sectionTitle .icon { color: var(--color-primary); }
+
+/* brand */
+.brand { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.brandMark { width: 36px; height: 36px; flex: 0 0 36px; color: var(--color-primary); }
+.brandSub { color: var(--color-text-muted); font-size: var(--text-sm); line-height: var(--leading-sm); font-weight: 600; }
+header { position: sticky; top: 0; z-index: 10; }
+nav { position: sticky; top: 81px; z-index: 9; }
+
+/* tab + view entrance (continuity, fast) */
+@keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tab.active { animation: viewIn var(--duration-slow) var(--motion); }
+.tabBtn { position: relative; }
+.tabBtn.active { box-shadow: inset 0 -3px 0 var(--color-accent); }
+
+/* formula cards: stagger + expand */
+@keyframes riseIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.card { animation: riseIn var(--duration-slow) var(--motion) both; }
+.card:nth-child(2) { animation-delay: 50ms; } .card:nth-child(3) { animation-delay: 100ms; }
+.card:nth-child(4) { animation-delay: 150ms; } .card:nth-child(5) { animation-delay: 200ms; }
+.card.open .card-content { animation: viewIn var(--duration) var(--motion); }
+.formula { animation: riseIn var(--duration) var(--motion) both; }
+
+/* flashcard flip explains reveal */
+#flashCard { perspective: 600px; }
+@keyframes flipIn { from { transform: rotateY(72deg); opacity: 0.4; } to { transform: rotateY(0); opacity: 1; } }
+#flashCard.flipping #flashText, #flashCard.flipping #flashHint {
+  animation: flipIn var(--duration-slow) var(--motion);
+}
+
+/* quiz: question sequence + option stagger + selection feedback */
+@keyframes questionIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+#quizArea.questionIn #questionBox { animation: questionIn var(--duration-slow) var(--motion); }
+#quizArea.questionIn .optionBtn { animation: riseIn var(--duration) var(--motion) both; }
+.optionBtn { justify-content: flex-start; gap: var(--space-3); }
+.optLetter {
+  flex: 0 0 28px; width: 28px; height: 28px; display: grid; place-items: center;
+  border: 1px solid var(--color-border); border-radius: 50%;
+  font-size: var(--text-sm); font-weight: 800; color: var(--color-text-muted);
+  transition: background var(--duration-fast) var(--motion), color var(--duration-fast) var(--motion),
+    transform var(--duration-fast) var(--motion);
+}
+.optionBtn.selected .optLetter {
+  background: var(--color-primary); color: var(--color-on-primary);
+  border-color: var(--color-primary); transform: scale(1.08);
+}
+#progressFill { transition: width var(--duration-slow) var(--motion); }
+@keyframes dangerPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+#timer.danger { animation: dangerPulse 1s var(--motion) infinite; }
+
+/* results: earned delight, proportional */
+@keyframes scoreIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+#scoreText { font-size: var(--text-3xl); line-height: var(--leading-3xl); animation: scoreIn 420ms var(--motion); }
+.reviewItem { position: relative; padding-left: 48px; animation: riseIn var(--duration) var(--motion) both; }
+.reviewIcon {
+  position: absolute; left: var(--space-3); top: var(--space-3);
+  width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%;
+}
+.reviewIcon .icon { width: 15px; height: 15px; }
+.reviewItem.right .reviewIcon { background: var(--color-accent-soft); color: var(--color-accent); }
+.reviewItem.wrong .reviewIcon { background: var(--color-danger-soft); color: var(--color-danger); }
+
+/* home stats */
+.streakText { display: flex; align-items: center; gap: var(--space-2); }
+.streakText .icon { color: #ea580c; }
+@keyframes barGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.bar { transform-origin: bottom; animation: barGrow var(--duration-slow) var(--motion) both; }
+
+/* exam / practice grouping hierarchy */
+#examOptions, #quizMenu {
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); padding: var(--space-4); margin: var(--space-3) 0;
+}
+#examOptions h2 { margin-top: 0; }
+
+/* reduced motion: gentler, feedback stays legible */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+  button:active, .optionBtn.selected .optLetter { transform: none; }
+  .tab.active, .card, .formula, .reviewItem { opacity: 1; }
+}
