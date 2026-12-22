@@ -1,6 +1,5 @@
 (() => {
 'use strict';
-console.log("Trig Master loaded");
 
 // Stable IDs: a question's ID is its index in QUESTIONS, so Wrong Only
 // always retests the exact questions that were answered wrong.
@@ -13,7 +12,14 @@ const GROUP_NAMES = {
   product: 'Product'
 };
 const $ = id => document.getElementById(id);
-const shuffle = arr => [...arr].sort(() => 0.5 - Math.random());
+const shuffle = arr => { // Fisher-Yates: sort-by-random is biased
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 // ---- Validated localStorage (never trust stored shapes) ----
@@ -74,7 +80,8 @@ function validPBEntry(b) {
     Number.isInteger(b.score) && Number.isInteger(b.total) &&
     b.total > 0 && b.score >= 0 && b.score <= b.total &&
     Number.isFinite(b.pct) && b.pct >= 0 && b.pct <= 100 &&
-    b.pct === Math.round((b.score / b.total) * 100);
+    b.pct === Math.round((b.score / b.total) * 100) &&
+    typeof b.date === 'string' && b.date.length > 0 && b.date.length <= 32;
 }
 function loadPB() {
   const raw = storeGet('pb', {});
