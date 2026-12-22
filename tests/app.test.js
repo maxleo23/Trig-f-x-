@@ -95,3 +95,17 @@ assert.match(css, /^svg \{ width: 20px; height: 20px;/m, 'global svg size guard'
 assert.match(css, /\.card-header \.chev \{ width: 20px; height: 20px;/, 'chevron sized');
 
 console.log('app.test.js: all checks passed');
+
+// Responsive regression (v1.0.6): fluid tokens + breakpoints must stay.
+for (const needle of [
+  '--page-pad: clamp(', 'overflow-x: clip', 'env(safe-area-inset-left)',
+  '@media (max-width: 380px)', '@media (max-width: 340px)',
+  '@media (min-width: 600px)', '@media (min-width: 768px)',
+  '@media (max-height: 500px) and (orientation: landscape)',
+  'grid-template-columns: repeat(3, minmax(0, 1fr))', '.tabBtn { min-width: 0;'
+]) assert.ok(css.includes(needle), 'responsive rule missing: ' + needle);
+// No fixed pixel width wider than the smallest supported screen (320px),
+// except the 720px max-width column cap.
+for (const m of css.replace(/@media[^}]+/g,'').matchAll(/(?<![-\w])width:\s*(\d+)px/g))
+  assert.ok(+m[1] <= 320, 'fixed width too wide for 320px: ' + m[0]);
+console.log('responsive checks passed');
