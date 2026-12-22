@@ -1,10 +1,20 @@
 console.log("Trig Master loaded");
 
-// Dark mode
+// Stable IDs: a question's ID is its index in QUESTIONS, so Wrong Only
+// always retests the exact questions that were answered wrong.
+const ALL_QUESTIONS = QUESTIONS.map((q, i) => ({ ...q, id: i }));
+
+// Dark mode (persisted)
 const darkToggle = document.getElementById('darkToggle');
+function applyDark(on) {
+  document.body.classList.toggle('dark', on);
+  darkToggle.textContent = on ? '☀️' : '🌙';
+}
+try { applyDark(localStorage.getItem('trigDark') === '1'); } catch (e) {}
 darkToggle.onclick = () => {
-  document.body.classList.toggle('dark');
-  darkToggle.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+  const on = !document.body.classList.contains('dark');
+  applyDark(on);
+  try { localStorage.setItem('trigDark', on ? '1' : '0'); } catch (e) {}
 };
 
 // Tab switching
@@ -17,32 +27,52 @@ document.querySelectorAll('.tabBtn').forEach(btn => {
   };
 });
 
+// Clipboard with fallback; toast only tells the truth
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e2) { return false; }
+  }
+}
+
 // Render formulas
 const formulasDiv = document.getElementById('formulas');
 Object.keys(FORMULAS).forEach(group => {
   const card = document.createElement('div');
   card.className = 'card';
   card.innerHTML = `
-    <div class="card-header">${group.replace('_',' ').toUpperCase()} ▼</div>
+    <div class="card-header">${group.replaceAll('_', ' ').toUpperCase()} ▼</div>
     <div class="card-content">
       ${FORMULAS[group].map(f => `<div class="formula">${f}</div>`).join('')}
     </div>
   `;
   card.querySelector('.card-header').onclick = () => card.classList.toggle('open');
   card.querySelectorAll('.formula').forEach(f => {
-    f.onclick = () => {
-      navigator.clipboard.writeText(f.textContent);
-      showToast('Copied!');
+    f.onclick = async () => {
+      showToast(await copyText(f.textContent) ? 'Copied!' : 'Copy failed');
     };
   });
   formulasDiv.appendChild(card);
 });
 
 // Quiz logic
-let currentQ = 0, score = 0, questions = [], timer = null, timeLeft = 600;
-let examMode = false;
+let currentQ = 0, score = 0, questions = [], answers = [];
+let timer = null, timeLeft = 600, examMode = false, finished = false;
 
 const quizMenu = document.getElementById('quizMenu');
+const examOptions = document.getElementById('examOptions');
 const quizArea = document.getElementById('quizArea');
 const resultArea = document.getElementById('resultArea');
 const questionBox = document.getElementById('questionBox');
@@ -50,63 +80,78 @@ const optionsBox = document.getElementById('optionsBox');
 const timerDiv = document.getElementById('timer');
 const progressDiv = document.getElementById('progress');
 const submitBtn = document.getElementById('submitBtn');
-const nextBtn = document.getElementById('nextBtn');
+const reviewBox = document.getElementById('reviewBox');
+
+const shuffle = arr => [...arr].sort(() => 0.5 - Math.random());
 
 document.getElementById('startQuiz').onclick = () => startQuiz(10, false);
 document.getElementById('wrongOnly').onclick = () => startWrongOnly();
-document.getElementById('quickExam').onclick = () => startExam(20, 600);
-document.getElementById('mixedExam').onclick = () => startExam(12, 900);
+document.getElementById('quickExam').onclick = () => startExam(20, 600, null);
+document.getElementById('mixedExam').onclick = () => startExam(12, 900, 'mixed');
 
-function startQuiz(n, isExam) {
+function startQuiz(n, isExam, onlyGroup) {
   examMode = isExam;
-  questions = [...QUESTIONS].sort(() => 0.5 - Math.random()).slice(0, n);
-  if (!isExam) questions = questions.filter(q => q.group !== 'mixed');
+  // Filter first, then slice, so the count matches the label.
+  let pool = ALL_QUESTIONS;
+  if (onlyGroup) pool = pool.filter(q => q.group === onlyGroup);
+  else if (!isExam) pool = pool.filter(q => q.group !== 'mixed');
+  questions = shuffle(pool).slice(0, Math.min(n, pool.length));
   initQuiz();
 }
 
-function startExam(n, secs) {
+function startExam(n, secs, onlyGroup) {
   timeLeft = secs;
-  startQuiz(n, true);
+  startQuiz(n, true, onlyGroup);
 }
 
 function startWrongOnly() {
   try {
     const wrong = JSON.parse(localStorage.getItem('wrongQs') || '[]');
-    questions = QUESTIONS.filter((q,i) => wrong.includes(i)).slice(0, 10);
+    questions = shuffle(ALL_QUESTIONS.filter(q => wrong.includes(q.id))).slice(0, 10);
     if (questions.length === 0) return alert('No wrong questions yet!');
+    examMode = false;
     initQuiz();
-  } catch(e) { alert('Storage error'); }
+  } catch (e) { alert('Storage error'); }
+}
+
+function renderTimer() {
+  const t = Math.max(0, timeLeft);
+  timerDiv.textContent = `${Math.floor(t / 60)}:${(t % 60).toString().padStart(2, '0')}`;
+  timerDiv.classList.toggle('danger', examMode && t < 120);
 }
 
 function initQuiz() {
-  currentQ = 0; score = 0;
+  currentQ = 0; score = 0; answers = []; finished = false;
+  clearInterval(timer);
   quizMenu.style.display = 'none';
+  examOptions.style.display = 'none';
   resultArea.style.display = 'none';
   quizArea.style.display = 'block';
+  timerDiv.style.display = examMode ? 'block' : 'none';
+  renderTimer();
   if (examMode) startTimer();
   showQuestion();
 }
 
 function startTimer() {
   clearInterval(timer);
+  renderTimer();
   timer = setInterval(() => {
     timeLeft--;
-    const mins = Math.floor(timeLeft/60);
-    const secs = timeLeft%60;
-    timerDiv.textContent = `${mins}:${secs.toString().padStart(2,'0')}`;
-    if (timeLeft < 120) timerDiv.classList.add('danger');
+    renderTimer();
     if (timeLeft <= 0) submitQuiz();
   }, 1000);
 }
 
 function showQuestion() {
   const q = questions[currentQ];
-  progressDiv.textContent = `Q ${currentQ+1}/${questions.length}`;
+  submitBtn.dataset.ans = '';
+  progressDiv.textContent = `Q ${currentQ + 1}/${questions.length}`;
   questionBox.textContent = q.q;
-  optionsBox.innerHTML = q.options.map((opt,i) => 
+  optionsBox.innerHTML = q.options.map((opt, i) =>
     `<button type="button" class="optionBtn" data-i="${i}">${opt}</button>`
   ).join('');
-  
+
   optionsBox.querySelectorAll('.optionBtn').forEach(btn => {
     btn.onclick = () => {
       optionsBox.querySelectorAll('.optionBtn').forEach(b => b.classList.remove('selected'));
@@ -117,46 +162,67 @@ function showQuestion() {
 }
 
 submitBtn.onclick = () => {
+  if (finished) return;
   const ans = parseInt(submitBtn.dataset.ans);
   if (isNaN(ans)) return alert('Select an option');
-  
-  const correct = questions[currentQ].ans === ans;
+
+  const q = questions[currentQ];
+  const correct = q.ans === ans;
+  answers.push({ q, ans, correct });
   if (correct) score++;
-  else {
-    try {
-      const wrong = JSON.parse(localStorage.getItem('wrongQs') || '[]');
-      if (!wrong.includes(currentQ)) wrong.push(currentQ);
-      localStorage.setItem('wrongQs', JSON.stringify(wrong));
-    } catch(e) {}
-  }
-  
+  try {
+    let wrong = JSON.parse(localStorage.getItem('wrongQs') || '[]');
+    if (correct) wrong = wrong.filter(id => id !== q.id);
+    else if (!wrong.includes(q.id)) wrong.push(q.id);
+    localStorage.setItem('wrongQs', JSON.stringify(wrong));
+  } catch (e) {}
+
   currentQ++;
   if (currentQ >= questions.length) submitQuiz();
   else showQuestion();
-  submitBtn.dataset.ans = '';
 };
 
 function submitQuiz() {
+  if (finished) return;
+  finished = true;
   clearInterval(timer);
   quizArea.style.display = 'none';
   resultArea.style.display = 'block';
-  
-  document.getElementById('scoreText').textContent = `Score: ${score}/${questions.length}`;
-  
+
+  const total = questions.length;
+  const pct = total ? Math.round((score / total) * 100) : 0;
+  document.getElementById('scoreText').textContent = `Score: ${score}/${total} (${pct}%)`;
+
+  // Review: every question, your answer, the correct answer, hint if any
+  reviewBox.innerHTML = '<h3>Review</h3>' + answers.map((a, i) => `
+    <div class="reviewItem ${a.correct ? 'right' : 'wrong'}">
+      <p><strong>${i + 1}. ${a.q.q}</strong> ${a.correct ? '✅' : '❌'}</p>
+      <p>Your answer: ${a.q.options[a.ans]}</p>
+      ${a.correct ? '' : `<p>Correct: ${a.q.options[a.q.ans]}</p>`}
+      ${a.q.hint ? `<p class="hint">Hint: ${a.q.hint}</p>` : ''}
+    </div>`).join('');
+
   try {
     const pb = JSON.parse(localStorage.getItem('pb') || '{}');
     const key = examMode ? 'exam' : 'quiz';
-    if (!pb[key] || score > pb[key].score) {
-      pb[key] = {score, date: new Date().toLocaleDateString()};
+    // Compare by percentage so different quiz lengths are fair.
+    if (!pb[key] || typeof pb[key].pct !== 'number' || pct > pb[key].pct) {
+      pb[key] = { score, total, pct, date: new Date().toLocaleDateString() };
       localStorage.setItem('pb', JSON.stringify(pb));
     }
-    document.getElementById('pbText').textContent = `PB: ${pb[key].score}/${questions.length} on ${pb[key].date}`;
-  } catch(e) {}
+    const b = pb[key];
+    document.getElementById('pbText').textContent =
+      `PB: ${b.score}/${b.total} (${b.pct}%) on ${b.date}`;
+  } catch (e) {}
 }
 
 document.getElementById('restartBtn').onclick = () => {
+  clearInterval(timer);
   resultArea.style.display = 'none';
+  quizArea.style.display = 'none';
   quizMenu.style.display = 'block';
+  examOptions.style.display = 'block';
+  timerDiv.classList.remove('danger');
 };
 
 // Toast

@@ -80,3 +80,11 @@ button:disabled { opacity: 0.5; }
   display: none;
 }
 .toast.show { display: block; }
+.reviewItem {
+  background: var(--card); padding: 12px; border-radius: 8px; margin: 8px 0;
+  text-align: left;
+}
+.reviewItem.wrong { border-left: 4px solid var(--danger); }
+.reviewItem.right { border-left: 4px solid #16a34a; }
+.reviewItem .hint { opacity: 0.8; font-style: italic; }
+#reviewBox h3 { margin: 16px 0 8px; }
