@@ -88,4 +88,10 @@ assert.strictEqual(els.formulasTab.disabled, false, 'unlocked after finish');
 assert.ok(JSON.parse(store.get('pb')).quiz, 'PB saved');
 assert.ok(els.reviewBox.innerHTML.includes('Review'), 'review rendered');
 
+// Icon sizing regression (v1.0.4 chevrons rendered 324px: svg with no
+// width/height defaults to 300x150). CSS must guard every svg + chevron.
+const css = fs.readFileSync(root + '/style.css', 'utf8');
+assert.match(css, /^svg \{ width: 20px; height: 20px;/m, 'global svg size guard');
+assert.match(css, /\.card-header \.chev \{ width: 20px; height: 20px;/, 'chevron sized');
+
 console.log('app.test.js: all checks passed');
