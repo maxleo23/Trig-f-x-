@@ -21,9 +21,25 @@ darkToggle.onclick = () => {
   try { localStorage.setItem('trigDark', on ? '1' : '0'); } catch (e) {}
 };
 
+// Anti-cheat: Formula Book locks during an active quiz/exam attempt.
+let attemptActive = false;
+const formulasTab = document.getElementById('formulasTab');
+function setFormulasLocked(locked) {
+  attemptActive = locked;
+  if (!formulasTab) return;
+  formulasTab.disabled = locked;
+  formulasTab.setAttribute('aria-disabled', locked ? 'true' : 'false');
+  formulasTab.title = locked ? 'Locked during an attempt — finish or quit first' : '';
+  formulasTab.textContent = locked ? 'Formula Book (locked)' : 'Formula Book';
+}
+
 // Tab switching
 document.querySelectorAll('.tabBtn').forEach(btn => {
   btn.onclick = () => {
+    if (attemptActive && btn.dataset.tab === 'formulas') {
+      showToast('Formula Book locked — finish or quit first');
+      return;
+    }
     document.querySelectorAll('.tabBtn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
@@ -125,6 +141,7 @@ function renderTimer() {
 }
 
 function initQuiz() {
+  setFormulasLocked(true);
   currentQ = 0; score = 0; answers = []; finished = false;
   clearInterval(timer);
   quizMenu.style.display = 'none';
@@ -189,6 +206,7 @@ submitBtn.onclick = () => {
 function submitQuiz() {
   if (finished) return;
   finished = true;
+  setFormulasLocked(false);
   clearInterval(timer);
   quizArea.style.display = 'none';
   resultArea.style.display = 'block';
@@ -220,7 +238,21 @@ function submitQuiz() {
   } catch (e) {}
 }
 
+document.getElementById('quitBtn').onclick = () => {
+  // Quitting abandons the attempt: no score, no PB, formulas unlock.
+  finished = true;
+  setFormulasLocked(false);
+  clearInterval(timer);
+  quizArea.style.display = 'none';
+  resultArea.style.display = 'none';
+  quizMenu.style.display = 'block';
+  examOptions.style.display = 'block';
+  timerDiv.classList.remove('danger');
+  showToast('Attempt quit — Formula Book unlocked');
+};
+
 document.getElementById('restartBtn').onclick = () => {
+  setFormulasLocked(false);
   clearInterval(timer);
   resultArea.style.display = 'none';
   quizArea.style.display = 'none';

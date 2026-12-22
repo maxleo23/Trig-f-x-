@@ -163,3 +163,17 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Locked Formula Book tab during an active attempt: clearly disabled */
+.tabBtn:disabled {
+  opacity: 0.55; cursor: not-allowed; transform: none;
+  border-style: dashed; filter: grayscale(0.4);
+}
+.lockNote {
+  color: var(--color-text-muted); font-size: var(--text-sm); line-height: var(--leading-sm);
+  font-weight: 700; margin: var(--space-3) 0 var(--space-1);
+}
+.secondaryBtn {
+  background: var(--color-surface); color: var(--color-text);
+  border: 1px solid var(--color-border);
+}

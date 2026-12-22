@@ -10,7 +10,7 @@ Build (needs JDK 17+ and Android SDK build-tools + a platform):
 ```sh
 export JAVA_HOME=/path/to/jdk
 export ANDROID_HOME=/path/to/sdk
-./build.sh   # produces trig-master-v1.0.apk, debug-signed
+./build.sh   # produces trig-master-v1.0.1.apk, debug-signed
 ```
 
 The debug keystore is generated locally by the script and gitignored;

@@ -14,7 +14,7 @@
 </header>
 
 <nav>
-  <button type="button" class="tabBtn active" data-tab="formulas">Formula Book</button>
+  <button type="button" class="tabBtn active" id="formulasTab" data-tab="formulas">Formula Book</button>
   <button type="button" class="tabBtn" data-tab="practice">Practice</button>
 </nav>
 
@@ -34,6 +34,8 @@
       <div id="questionBox"></div>
       <div id="optionsBox"></div>
       <button type="button" id="submitBtn">Submit</button>
+      <p id="lockNote" class="lockNote" role="status">Formula Book is locked during this attempt. Finish or quit to unlock it.</p>
+      <button type="button" id="quitBtn" class="secondaryBtn">Quit attempt</button>
     </div>
     
     <div id="resultArea" style="display:none">
