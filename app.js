@@ -141,18 +141,26 @@ darkToggle.onclick = () => {
 // and their DOM is cleared so answers can't be read from the page. ----
 let attemptActive = false;
 const LOCK_ICON = ' <svg class="lockIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const svgIcon = paths =>
+  '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+const ICON_BOOK = svgIcon('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>');
+const ICON_CARDS = svgIcon('<rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 6V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-2"/>');
+const ICON_FLAME = svgIcon('<path d="M12 22c4 0 7-2.9 7-7 0-3-2-5.5-3.5-7C14 6.5 13 5 13 2c-3 2-5 4.5-5 7-1-.5-1.7-1.3-2-2.5C5.4 8 5 9.9 5 12c0 5 3 10 7 10z"/>');
+const ICON_CHECK = svgIcon('<path d="M20 6 9 17l-5-5"/>');
+const ICON_X = svgIcon('<path d="M18 6 6 18M6 6l12 12"/>');
+const ICON_COPY = svgIcon('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>');
 const lockedTabs = [
-  { btn: $('formulasTab'), label: 'Formulas' },
-  { btn: $('flashTab'), label: 'Flashcards' }
+  { btn: $('formulasTab'), label: 'Formulas', icon: ICON_BOOK },
+  { btn: $('flashTab'), label: 'Flashcards', icon: ICON_CARDS }
 ];
 function setLocked(locked) {
   attemptActive = locked;
-  for (const { btn, label } of lockedTabs) {
+  for (const { btn, label, icon } of lockedTabs) {
     if (!btn) continue;
     btn.disabled = locked;
     btn.setAttribute('aria-disabled', locked ? 'true' : 'false');
     btn.title = locked ? 'Locked during an attempt — finish or quit first' : '';
-    btn.innerHTML = locked ? label + LOCK_ICON : label;
+    btn.innerHTML = icon + '<span>' + label + '</span>' + (locked ? LOCK_ICON : '');
   }
   if (locked) {
     // Wipe formula/flashcard/review content from the DOM for the attempt.
@@ -223,7 +231,8 @@ function renderFormulas() {
       const row = document.createElement('button');
       row.type = 'button';
       row.className = 'formula';
-      row.textContent = f;
+      row.innerHTML = '<span class="formulaText"></span>' + ICON_COPY;
+      row.querySelector('.formulaText').textContent = f;
       row.title = 'Tap to copy';
       row.onclick = async () =>
         showToast(await copyText(f) ? 'Copied!' : 'Copy failed');
@@ -260,7 +269,12 @@ function renderFlash() {
     `Flashcard ${flashIdx + 1} of ${flashDeck.length}: ` +
     (flashFlipped ? card.back : card.front) + '. Tap to flip.');
 }
-$('flashCard').onclick = () => { flashFlipped = !flashFlipped; renderFlash(); };
+$('flashCard').onclick = () => {
+  flashFlipped = !flashFlipped;
+  const card = $('flashCard');
+  card.classList.remove('flipping'); void card.offsetWidth; card.classList.add('flipping');
+  renderFlash();
+};
 $('flashNext').onclick = () => {
   flashIdx = (flashIdx + 1) % flashDeck.length; flashFlipped = false; renderFlash();
 };
@@ -279,14 +293,14 @@ function renderHome() {
   const wrong = loadWrong();
   const meta = loadWrongMeta();
   const due = wrong.filter(id => !meta[id] || meta[id].due <= Date.now()).length;
-  $('wrongOnly').textContent =
-    `Wrong Only (${wrong.length})` + (wrong.length && due ? ` · ${due} due` : '');
-  const bars = history.map(h =>
+  $('wrongOnly').innerHTML = svgIcon('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>') +
+    `<span>Wrong Only (${wrong.length})` + (wrong.length && due ? ` · ${due} due` : '') + '</span>';
+  const bars = history.map((h, i) =>
     `<div class="barWrap" title="${h.date}: ${h.pct}%">` +
-    `<div class="bar" style="height:${Math.max(4, h.pct)}%"></div>` +
+    `<div class="bar" style="height:${Math.max(4, h.pct)}%;animation-delay:${i * 60}ms"></div>` +
     `<span>${h.pct}%</span></div>`).join('');
   $('homeStats').innerHTML =
-    `<p class="streakText">Day streak: <strong>${streak.count}</strong></p>` +
+    `<p class="streakText">${ICON_FLAME}<span>Day streak: <strong>${streak.count}</strong></span></p>` +
     (history.length
       ? `<div class="bars" aria-label="Last ${history.length} attempt scores">${bars}</div>`
       : '<p class="mutedText">Finish an attempt to start your streak.</p>');
@@ -371,14 +385,17 @@ function startTimer() {
 function showQuestion() {
   const q = questions[currentQ];
   submitBtn.dataset.ans = '';
-  submitBtn.textContent = currentQ === questions.length - 1 ? 'Finish' : 'Next';
+  submitBtn.innerHTML = '<span>' + (currentQ === questions.length - 1 ? 'Finish' : 'Next') + '</span>' +
+    svgIcon('<path d="m9 6 6 6-6 6"/>');
+  quizArea.classList.remove('questionIn'); void quizArea.offsetWidth;
+  quizArea.classList.add('questionIn');
   progressDiv.textContent = `Q ${currentQ + 1}/${questions.length}`;
   const pct = Math.round((currentQ / questions.length) * 100);
   $('progressFill').style.width = pct + '%';
   $('progressBar').setAttribute('aria-valuenow', String(pct));
   questionBox.textContent = q.q;
   optionsBox.innerHTML = q.options.map((opt, i) =>
-    `<button type="button" class="optionBtn" data-i="${i}">${opt}</button>`
+    `<button type="button" class="optionBtn" data-i="${i}" style="animation-delay:${i * 50}ms"><span class="optLetter">${'ABCD'[i] || i + 1}</span><span>${opt}</span></button>`
   ).join('');
   optionsBox.querySelectorAll('.optionBtn').forEach(btn => {
     btn.onclick = () => {
@@ -415,7 +432,8 @@ function submitQuiz() {
   const pct = total ? Math.round((score / total) * 100) : 0;
   $('scoreText').textContent = `Score: ${score}/${total} (${pct}%)`;
   reviewBox.innerHTML = '<h3>Review</h3>' + answers.map((a, i) => `
-    <div class="reviewItem ${a.correct ? 'right' : 'wrong'}">
+    <div class="reviewItem ${a.correct ? 'right' : 'wrong'}" style="animation-delay:${Math.min(i, 10) * 50}ms">
+      <span class="reviewIcon">${a.correct ? ICON_CHECK : ICON_X}</span>
       <p><strong>${i + 1}. ${a.q.q}</strong> ${a.correct ? '(correct)' : a.ans === null ? '(not answered)' : '(wrong)'}</p>
       <p>Your answer: ${a.ans === null ? 'Not answered' : a.q.options[a.ans]}</p>
       ${a.correct ? '' : `<p>Correct: ${a.q.options[a.q.ans]}</p>`}
