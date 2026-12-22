@@ -14,7 +14,7 @@ mkdir -p build/assets/fonts && cp ../fonts/*.woff2 ../fonts/OFL.txt build/assets
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/unsigned.apk -I "$PLATFORM/android.jar" \
   --manifest AndroidManifest.xml -A build/assets \
-  --version-code 5 --version-name 1.0.4 build/res.zip
+  --version-code 6 --version-name 1.0.5 build/res.zip
 javac -source 17 -target 17 -cp "$PLATFORM/android.jar" -d build/classes \
   src/lk/maxleo/trigmaster/MainActivity.java
 "$BT/d8" --lib "$PLATFORM/android.jar" --output build/dex \
@@ -32,6 +32,6 @@ if [ ! -f "$KEYSTORE" ]; then
     -dname "CN=Android Debug,O=Android,C=LK" >/dev/null 2>&1
 fi
 "$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:android \
-  --out trig-master-v1.0.4.apk build/aligned.apk
-"$BT/apksigner" verify --print-certs trig-master-v1.0.4.apk
-echo "Built trig-master-v1.0.4.apk"
+  --out trig-master-v1.0.5.apk build/aligned.apk
+"$BT/apksigner" verify --print-certs trig-master-v1.0.5.apk
+echo "Built trig-master-v1.0.5.apk"
