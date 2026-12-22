@@ -328,3 +328,79 @@ nav { position: sticky; top: 81px; z-index: 9; }
   button:active, .optionBtn.selected .optLetter { transform: none; }
   .tab.active, .card, .formula, .reviewItem { opacity: 1; }
 }
+
+/* ===== v1.0.6 responsive: 320 -> tablet -> landscape =====
+   Ponytail: fluid tokens + 3 breakpoints, no new markup.
+   Impeccable: hierarchy survives every width, targets stay >=48px. */
+:root {
+  --page-pad: clamp(12px, 4vw, 24px);
+  --text-base: clamp(15px, 4vw, 16px);
+  --text-lg: clamp(17px, 4.6vw, 18px);
+  --text-xl: clamp(18px, 5.2vw, 20px);
+  --text-3xl: clamp(26px, 7.5vw, 30px);
+}
+html, body { overflow-x: clip; }
+img, svg { max-width: 100%; }
+header, nav, main {
+  padding-left: max(var(--page-pad), env(safe-area-inset-left));
+  padding-right: max(var(--page-pad), env(safe-area-inset-right));
+}
+main { padding-top: var(--space-4); padding-bottom: max(var(--space-4), env(safe-area-inset-bottom)); }
+/* nav sticks (header scrolls away): no fragile fixed header-height offset */
+header { position: static; }
+nav { top: 0; }
+.brand > div { min-width: 0; }
+header h1, .brandSub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tabBtn { min-width: 0; font-size: clamp(13px, 3.8vw, 16px); }
+.tabBtn span { overflow: hidden; text-overflow: ellipsis; }
+button { min-width: 0; }
+.card-header > span, .formula > span { flex: 1; min-width: 0; }
+.flashBtns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.flashBtns button { margin: var(--space-2) 0; }
+.toast { bottom: max(var(--space-5), env(safe-area-inset-bottom)); }
+
+/* small phones (320-380: Leo's Infinix class and below) */
+@media (max-width: 380px) {
+  .brandMark { width: 30px; height: 30px; flex-basis: 30px; }
+  .brandSub { display: none; }
+  header { padding-top: var(--space-3); padding-bottom: var(--space-3); }
+  nav { gap: var(--space-1); padding-top: var(--space-2); padding-bottom: var(--space-2); }
+  .tabBtn { gap: 4px; padding-left: 4px; padding-right: 4px; }
+  .tabBtn .icon { width: 16px; height: 16px; }
+  .card, #examOptions, #quizMenu { padding: var(--space-3); }
+  .flashBtns { gap: var(--space-1); }
+  .flashBtns button { font-size: var(--text-sm); padding-left: 4px; padding-right: 4px; gap: 4px; }
+  .flashBtns .icon { width: 16px; height: 16px; }
+  #flashCard { min-height: 190px; padding: var(--space-5) var(--space-3); }
+  .reviewItem { padding-left: 44px; }
+  .barWrap span { font-size: 12px; }
+}
+@media (max-width: 340px) {
+  .tabBtn .icon { display: none; } /* label alone fits 320px; aria name unchanged */
+}
+
+/* large phones / small tablets: use the width, keep line length sane */
+@media (min-width: 600px) {
+  #formulas.active { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); align-items: start; }
+  #formulas .card { margin-bottom: 0; }
+  #optionsBox { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+  #optionsBox .optionBtn { margin: 0; height: 100%; }
+  #flashCard { min-height: 280px; }
+}
+/* tablet: header/nav content aligns with the 720px column */
+@media (min-width: 768px) {
+  header, nav {
+    padding-left: max(var(--page-pad), calc((100vw - 720px) / 2 + var(--space-4)));
+    padding-right: max(var(--page-pad), calc((100vw - 720px) / 2 + var(--space-4)));
+  }
+}
+/* landscape phones: compact chrome, content first */
+@media (max-height: 500px) and (orientation: landscape) {
+  header { padding-top: var(--space-2); padding-bottom: var(--space-2); }
+  .brandSub { display: none; }
+  .brandMark { width: 28px; height: 28px; flex-basis: 28px; }
+  nav { padding-top: var(--space-2); padding-bottom: var(--space-2); }
+  main { padding-top: var(--space-3); }
+  #flashCard { min-height: 150px; padding: var(--space-4); }
+  #timer { font-size: var(--text-xl); line-height: var(--leading-xl); margin: var(--space-2) 0; }
+}
