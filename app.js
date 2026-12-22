@@ -6,9 +6,13 @@ const ALL_QUESTIONS = QUESTIONS.map((q, i) => ({ ...q, id: i }));
 
 // Dark mode (persisted)
 const darkToggle = document.getElementById('darkToggle');
+const ICON_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 function applyDark(on) {
   document.body.classList.toggle('dark', on);
-  darkToggle.textContent = on ? '☀️' : '🌙';
+  darkToggle.innerHTML = on ? ICON_SUN : ICON_MOON;
+  const meta = document.getElementById('themeColor');
+  if (meta) meta.setAttribute('content', on ? '#0b1220' : '#f5f7fa');
 }
 try { applyDark(localStorage.getItem('trigDark') === '1'); } catch (e) {}
 darkToggle.onclick = () => {
@@ -53,7 +57,7 @@ Object.keys(FORMULAS).forEach(group => {
   const card = document.createElement('div');
   card.className = 'card';
   card.innerHTML = `
-    <div class="card-header">${group.replaceAll('_', ' ').toUpperCase()} ▼</div>
+    <div class="card-header">${group.replaceAll('_', ' ').toUpperCase()} <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
     <div class="card-content">
       ${FORMULAS[group].map(f => `<div class="formula">${f}</div>`).join('')}
     </div>
@@ -196,7 +200,7 @@ function submitQuiz() {
   // Review: every question, your answer, the correct answer, hint if any
   reviewBox.innerHTML = '<h3>Review</h3>' + answers.map((a, i) => `
     <div class="reviewItem ${a.correct ? 'right' : 'wrong'}">
-      <p><strong>${i + 1}. ${a.q.q}</strong> ${a.correct ? '✅' : '❌'}</p>
+      <p><strong>${i + 1}. ${a.q.q}</strong> ${a.correct ? '(correct)' : '(wrong)'}</p>
       <p>Your answer: ${a.q.options[a.ans]}</p>
       ${a.correct ? '' : `<p>Correct: ${a.q.options[a.q.ans]}</p>`}
       ${a.q.hint ? `<p class="hint">Hint: ${a.q.hint}</p>` : ''}
