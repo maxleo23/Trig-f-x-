@@ -109,3 +109,17 @@ for (const needle of [
 for (const m of css.replace(/@media[^}]+/g,'').matchAll(/(?<![-\w])width:\s*(\d+)px/g))
   assert.ok(+m[1] <= 320, 'fixed width too wide for 320px: ' + m[0]);
 console.log('responsive checks passed');
+
+// Tab-label truncation regression (v1.0.7): at 381-440px the fluid tab
+// font outgrew the tab once full chrome (20px icon, 8px gap/padding)
+// returned at 381, clipping "Flashcards" to "Flashca…". Compact tab
+// chrome must cover the whole band up to 440px, subtitle included.
+const band440 = css.match(/@media \(max-width: 440px\) \{([\s\S]*?)\n\}/);
+assert.ok(band440, '440px compact-tab band missing (Flashcards truncation)');
+for (const needle of [
+  'nav { gap: var(--space-1); }',
+  '.tabBtn { gap: 4px; padding-left: 4px; padding-right: 4px; }',
+  '.tabBtn .icon { width: 16px; height: 16px; }',
+  '.brandSub { font-size: 12px; }'
+]) assert.ok(band440[1].includes(needle), '440px band rule missing: ' + needle);
+console.log('tab truncation checks passed');
