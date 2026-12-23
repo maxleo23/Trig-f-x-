@@ -359,6 +359,16 @@ button { min-width: 0; }
 .flashBtns button { margin: var(--space-2) 0; }
 .toast { bottom: max(var(--space-5), env(safe-area-inset-bottom)); }
 
+/* 381-440 band: fluid tab font outgrows tab width once full chrome
+   returns at 381 ("Flashcards" truncated). Keep compact tab chrome
+   until 440, where full chrome fits; subtitle shrinks to fit too. */
+@media (max-width: 440px) {
+  nav { gap: var(--space-1); }
+  .tabBtn { gap: 4px; padding-left: 4px; padding-right: 4px; }
+  .tabBtn .icon { width: 16px; height: 16px; }
+  .brandSub { font-size: 12px; }
+}
+
 /* small phones (320-380: Leo's Infinix class and below) */
 @media (max-width: 380px) {
   .brandMark { width: 30px; height: 30px; flex-basis: 30px; }
